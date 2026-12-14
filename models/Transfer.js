@@ -1,6 +1,11 @@
 const mongoose = require("mongoose");
 const transferSchema = new mongoose.Schema({
-    balance: {
+    transferType: {
+        type: String,
+        enum: ['cridit', 'debit'],
+        required,
+    },
+    amount: {
         type: Number,
         required,
         min: 0.1,

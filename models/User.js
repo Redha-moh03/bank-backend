@@ -23,8 +23,8 @@ const userSchema = new mongoose.Schema(
       type: Number,
       required,
       unique: true,
-      max: 9,
-      min: 9
+      max: 999999999,
+      min: 100000000
     },
     email: {
       type: String,
