@@ -15,20 +15,20 @@ const userSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      required,
+      required: true,
       enum: ['admin', 'user'],
       default: 'user'
     },
     cpr: {
       type: Number,
-      required,
+      required: true,
       unique: true,
       max: 999999999,
       min: 100000000
     },
     email: {
       type: String,
-      required,
+      required: true,
       unique: true,
       trim: true,
     }

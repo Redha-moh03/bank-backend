@@ -2,22 +2,23 @@ const mongoose = require("mongoose");
 const checkingSchema = new mongoose.Schema({
     balance: {
         type: Number,
-        required,
+        required: true,
         min: 0.1,
     },
     iban: {
         type: String,
-        required,
+        required: true,
         trim: true,
         unique: true
     },
     accountNumber: {
         type: Number,
-        required,
+        required: true,
         unique: true
     },
     user: {
         type: mongoose.Schema.Types.ObjectId,
+        required: true,
         ref: 'User',
         unique: true
     }

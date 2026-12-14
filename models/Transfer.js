@@ -3,11 +3,11 @@ const transferSchema = new mongoose.Schema({
     transferType: {
         type: String,
         enum: ['cridit', 'debit'],
-        required,
+        required: true,
     },
     amount: {
         type: Number,
-        required,
+        required: true,
         min: 0.1,
     }
 }, { timestamps: true })

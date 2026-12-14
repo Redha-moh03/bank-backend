@@ -4,14 +4,18 @@ const jwt = require("jsonwebtoken");
 
 async function signUp(req, res) {
   try {
-    const { username, password } = req.body;
+    const { username, password, cpr, email } = req.body;
 
     // Validation
-    if (!username || !password) return res.status(400).json({message: "Username and password are required.",});
-    if (password.length < 6) return res.status(400).json({message: "Password must be more than 6 characters",});
-
+    if (!username || !password || !cpr || !email) return res.status(400).json({ message: "Username, cpr,email  password are required.", });
+    if (password.length < 6) return res.status(400).json({ message: "Password must be more than 6 characters", });
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    if (!emailRegex.test(email)) return res.status(400).json({ message: "invalid email", });
+    if (cpr > 999999999 || cpr < 100000000) return res.status(400).json({ message: "invalid cpr", });
     const user = await User.create({
       username,
+      cpr,
+      email,
       hashedPassword: await bcrypt.hash(password, 12),
     });
 
@@ -48,7 +52,7 @@ async function signIn(req, res) {
         message: "Username and password are required.",
       });
     }
-    const user = await User.findOne({ username:username.toLowerCase().trim() });
+    const user = await User.findOne({ username: username.toLowerCase().trim() });
     if (!user) {
       return res.status(401).json({ message: "Invalid credentials." });
     }
@@ -62,17 +66,19 @@ async function signIn(req, res) {
     }
 
     // Construct the payload
-    const payload = { username: user.username, _id: user._id };
+    const payload = { username: user.username, _id: user._id, role: user.role };
 
 
     const accessToken = jwt.sign(payload, process.env.JWT_SECRET, {
-      expiresIn: "8h",
+      expiresIn: "1d",
     });
     return res.status(200).json({
       accessToken,
       user: {
         _id: user._id,
         username: user.username,
+        cpr: user.cpr,
+        role: user.role
       },
     });
   } catch (err) {
@@ -95,8 +101,8 @@ async function verifyUser(req, res) {
     }
 
     return res.status(200).json({
-        _id: user._id,
-        username: user.username,
+      _id: user._id,
+      username: user.username,
     });
   } catch (err) {
     console.error(err);
