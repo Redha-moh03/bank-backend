@@ -3,7 +3,8 @@ const checkingSchema = new mongoose.Schema({
     balance: {
         type: Number,
         required: true,
-        min: 0.1,
+        min: 0,
+        default: 0,
     },
     iban: {
         type: String,
