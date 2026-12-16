@@ -3,6 +3,7 @@ const { generateUniqueIBAN } = require('../helper/generateIBAN')
 
 async function createChecking(req, res) {
     try {
+        if (await Checking.exists({ user: req.user._id })) return res.status(400).json({ message: "You already have a checking account" })
         const account = generateUniqueIBAN()
         const accountNumber = account.accountNumber
         const iban = account.iban
