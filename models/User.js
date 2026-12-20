@@ -23,8 +23,8 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: true,
       unique: true,
-      minLength: [9, "cpr number must be exactly 9 characters"],
-      maxLength: [9, "cpr number must be exactly 9 characters"],
+      minLength: [9, "cpr number must be exactly 9 digits"],
+      maxLength: [9, "cpr number must be exactly 9 digits"],
     },
     email: {
       type: String,

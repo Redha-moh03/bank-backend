@@ -9,7 +9,12 @@ async function signUp(req, res) {
     // Validation
     if (!username || !password || !cpr || !email) return res.status(400).json({ message: "Username, cpr,email  password are required.", });
     if (password.length < 6) return res.status(400).json({ message: "Password must be more than 6 characters", });
-    if (cpr > 999999999 || cpr < 100000000) return res.status(400).json({ message: "invalid cpr", });
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    if (!emailRegex.test(email)) return res.status(400).json({ message: "invalid email", });
+    if (typeof cpr !== "string" || !/^\d+$/.test(cpr)) {
+      return res.status(400).json({ message: "cpr must be a numeric string" });
+    }
+
     const user = await User.create({
       username,
       cpr,
