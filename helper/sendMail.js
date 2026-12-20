@@ -22,7 +22,7 @@ const checkEmail = async () => {
 const sendMail = async () => {
     try {
         const info = await transporter.sendMail({
-            from: `"HR Team" <${process.env.SMTP_USER}>`,
+            from: `" Team" <${process.env.SMTP_USER}>`,
             // to: ,
             subject: "Set up your employee account password",
             text: `Hi,\n\nYour employee account has been created. Set your password using this link (expires in 24 hours):\n${resetUrl}`,
