@@ -1,10 +1,10 @@
 const mongoose = require("mongoose");
 const transferSchema = new mongoose.Schema({
-    transferType: {
+    /* transferType: {
         type: String,
         enum: ['credit', 'debit'],
         required: true,
-    },
+    }, */
     amount: {
         type: Number,
         required: true,
@@ -15,8 +15,10 @@ const transferSchema = new mongoose.Schema({
         ref: "User",
         required: true
     },
-    iban: String,
-    note: String
+    userIban: {
+        type: String,
+        required: true,
+    }
 }, { timestamps: true })
 
 const Transfer = mongoose.model("Transfer", transferSchema);

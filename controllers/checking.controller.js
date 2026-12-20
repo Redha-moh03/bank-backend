@@ -1,4 +1,5 @@
 const Checking = require('../models/Checking')
+const Transfer = require('../models/Transfer')
 const { generateUniqueIBAN } = require('../helper/generateIBAN')
 
 async function createChecking(req, res) {
@@ -21,7 +22,13 @@ async function createChecking(req, res) {
         console.log(err)
     }
 }
+async function getAll(req, res) {
+    try {
 
+    } catch (err) {
+
+    }
+}
 module.exports = {
     createChecking
 }

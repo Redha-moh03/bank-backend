@@ -26,19 +26,16 @@ const userSchema = new mongoose.Schema(
       max: 999999999,
       min: 100000000
     },
-    codeHash: String,
-    codeExpires: Date,
-    newEmail: String,
     email: {
       type: String,
       required: true,
       unique: true,
       trim: true,
     },
-    verified: {
-      type: Boolean,
-      default: false
-    },
+    /*     verified: {
+          type: Boolean,
+          default: false
+        }, */
     suspended: {
       type: Boolean,
       default: false

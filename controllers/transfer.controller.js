@@ -1,0 +1,34 @@
+const Checking = require('../models/Checking')
+const Transfer = require('../models/Transfer')
+
+async function transferMoney(req, res) {
+    try {
+        const transferfrom = await Checking.findOne({ user: req.user._id })
+        if (!transferfrom) return res.status(400).json({ message: 'you dont have a checking account' })
+        const { userIban, amount } = req.body
+        if (transferfrom.balance < amount) { return res.status(400).json({ message: 'you dont have the balance' }) }
+        if (amount <= 0) return res.status(400).jsom({ message: 'cannot transfer negative amount of money' })
+        const transferToAccount = await Checking.findOne({ iban: userIban })
+        if (!transferToAccount) return res.status(400).json({ message: 'there is no user with that iban' })
+        const transfer = await Transfer.create({
+            user: req.user._id,
+            userIban,
+            amount,
+        })
+        await Checking.findByIdAndUpdate(transferToAccount._id,
+            {
+                $inc: { balance: +amount }
+
+            }, { returnDocument: "after", runValidators: true })
+        await Checking.findByIdAndUpdate(transferfrom._id, {
+            $inc: { balance: -amount }
+        }, { returnDocument: "after", runValidators: true })
+        res.status(200).json(transfer)
+    } catch (err) {
+        console.log(err)
+    }
+}
+
+module.exports = {
+    transferMoney
+}
