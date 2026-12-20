@@ -3,6 +3,7 @@ const verifyToken = require("../middleware/verifyToken");
 const { standardLimiter } = require('../middleware/rateLimiters')
 const transferController = require('../controllers/transfer.controller')
 const { isAdmin } = require('../middleware/userRoles')
+
 router.post('/', standardLimiter, verifyToken, transferController.transferMoney)
 
 module.exports = router;
