@@ -30,7 +30,7 @@ async function getAll(req, res) {
 }
 async function deleteAccount(req, res) {
     const deletedAccount = await Checking.findOne({ user: req.user._id })
-    if (!deleteAccount) return res.status(400).json({ message: "You dont have an account" })
+    if (!deletedAccount) return res.status(400).json({ message: "You dont have an account" })
     await Checking.findByIdAndDelete(deletedAccount._id)
     res.sendStatus(204)
 }

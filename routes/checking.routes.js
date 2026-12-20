@@ -6,7 +6,7 @@ const { isAdmin } = require('../middleware/userRoles')
 
 
 router.post('/', standardLimiter, verifyToken, checkingController.createChecking)
-router.get('/', isAdmin, verifyToken, checkingController.getAll)
+router.get('/', verifyToken, isAdmin, checkingController.getAll)
 router.delete('/', verifyToken, checkingController.deleteAccount)
 router.get('/details', verifyToken, checkingController.getOne)
 
