@@ -6,4 +6,5 @@ const { isAdmin } = require('../middleware/userRoles')
 
 router.post('/', standardLimiter, verifyToken, transferController.transferMoney)
 router.get('/', verifyToken, transferController.getOneUserTransations)
+router.get('/admin', isAdmin, verifyToken, transferController.getAllUserTransations)
 module.exports = router;
