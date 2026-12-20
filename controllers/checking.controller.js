@@ -36,8 +36,17 @@ async function deleteAccount(req, res) {
     await Checking.findByIdAndDelete(deletedAccount._id)
     res.sendStatus(204)
 }
+async function getOne(req, res) {
+    try {
+        const oneAccounts = await Checking.findOne({ user: req.user._id })
+        res.status(200).json(oneAccounts)
+    } catch (err) {
+        console.log(err)
+    }
+}
 module.exports = {
     createChecking,
     getAll,
-    deleteAccount
+    deleteAccount,
+    getOne
 }
