@@ -20,11 +20,11 @@ const userSchema = new mongoose.Schema(
       default: 'user'
     },
     cpr: {
-      type: Number,
+      type: String,
       required: true,
       unique: true,
-      max: 999999999,
-      min: 100000000
+      minLength: [9, "cpr number must be exactly 9 characters"],
+      maxLength: [9, "cpr number must be exactly 9 characters"],
     },
     email: {
       type: String,
@@ -47,7 +47,6 @@ const userSchema = new mongoose.Schema(
 userSchema.set("toJSON", {
   transform: (document, returnedObject) => {
     delete returnedObject.hashedPassword;
-    delete returnedObject.codeHash;
   },
 });
 
