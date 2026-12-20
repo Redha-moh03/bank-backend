@@ -8,9 +8,7 @@ async function createChecking(req, res) {
         const account = generateUniqueIBAN()
         const accountNumber = account.accountNumber
         const iban = account.iban
-        const { balance, } = req.body;
         const newChecking = await Checking.create({
-            balance,
             iban: iban,
             accountNumber: accountNumber,
             user: req.user._id
