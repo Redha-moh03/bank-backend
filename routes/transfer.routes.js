@@ -5,5 +5,5 @@ const transferController = require('../controllers/transfer.controller')
 const { isAdmin } = require('../middleware/userRoles')
 
 router.post('/', standardLimiter, verifyToken, transferController.transferMoney)
-
+router.get('/', verifyToken, transferController.getOneUserTransations)
 module.exports = router;
