@@ -24,11 +24,13 @@ async function createChecking(req, res) {
 }
 async function getAll(req, res) {
     try {
-
+        const allAccounts = await Checking.find()
+        res.status(200).json(allAccounts)
     } catch (err) {
-
+        console.log(err)
     }
 }
 module.exports = {
-    createChecking
+    createChecking,
+    getAll
 }
