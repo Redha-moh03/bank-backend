@@ -1,5 +1,6 @@
 const Checking = require('../models/Checking')
 const Transfer = require('../models/Transfer')
+const Savings = require('../models/Savings')
 
 async function transferMoney(req, res) {
     try {
@@ -28,14 +29,19 @@ async function transferMoney(req, res) {
         console.log(err)
     }
 }
+
 async function getOneUserTransations(req, res) {
     const allTransations = await Transfer.find({ user: req.user._id })
     res.status(201).json(allTransations)
 }
+
 async function getAllUserTransations(req, res) {
     const allTransations = await Transfer.find()
     res.status(201).json(allTransations)
 }
+
+
+
 module.exports = {
     transferMoney,
     getOneUserTransations,
