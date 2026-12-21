@@ -12,6 +12,7 @@ const createAdmin = require('./admin.js')
 const authRoutes = require('./routes/auth.routes')
 const checkingRoutes = require('./routes/checking.routes.js')
 const transferRoutes = require('./routes/transfer.routes.js')
+const savingsRoutes = require('./routes/savings.routes.js')
 const { checkEmail } = require("./helper/sendMail.js")
 
 
@@ -31,6 +32,7 @@ app.use(morgan('dev'))
 app.use('/auth', authRoutes)
 app.use('/checkings', checkingRoutes)
 app.use('/transfers', transferRoutes)
+app.use('/savings', savingsRoutes)
 
 
 
