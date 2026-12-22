@@ -68,6 +68,8 @@ async function signIn(req, res) {
       return res.status(401).json({ message: "Invalid credentials." });
     }
 
+    if (user.suspended) return res.status(403).json({ message: "Your account is suspended" });
+
     // Construct the payload
     const payload = { username: user.username, _id: user._id, role: user.role };
 
@@ -106,6 +108,7 @@ async function verifyUser(req, res) {
     return res.status(200).json({
       _id: user._id,
       username: user.username,
+      role: user.role
     });
   } catch (err) {
     console.error(err);
