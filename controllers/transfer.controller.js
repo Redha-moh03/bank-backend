@@ -39,6 +39,11 @@ async function transferMoney(req, res) {
         }
     } catch (err) {
         console.log(err)
+        if (res.headersSent) return
+        if (err.code === 11000) return res.status(409).json({ message: 'That record already exists' })
+        if (err.name === 'ValidationError' || err.name === 'CastError') return res.status(400).json({ message: err.message })
+        if (err.status) return res.status(err.status).json({ message: err.message })
+        res.status(500).json({ message: 'Internal Server Error' })
     }
 }
 

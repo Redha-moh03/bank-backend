@@ -4,7 +4,9 @@ const Savings = require('../models/Savings')
 const Transfer = require('../models/Transfer')
 const { generateUniqueIBAN } = require('../helper/generateIBAN')
 const bcrypt = require("bcrypt");
-
+const Card = require('../models/Card')
+const Prize = require('../models/Prize')
+const { generateCard } = require('../helper/generateCard')
 
 async function signUp(req, res) {
     try {
@@ -99,7 +101,7 @@ async function createSavings(req, res) {
 
 async function getAllUsers(req, res) {
     try {
-        const allUsers = await User.find().skip({ role: 'admin' })
+        const allUsers = await User.find({ role: "user" })
         res.status(200).json(allUsers)
     } catch (err) {
         if (res.headersSent) return
@@ -116,7 +118,9 @@ async function getUserDetails(req, res) {
         const checkingAccount = await Checking.findOne({ user: req.params.userId })
         const savingsAccount = await Savings.findOne({ user: req.params.userId })
         const transfers = await Transfer.find({ user: req.params.userId })
-        res.status(200).json(oneUser, checkingAccount, savingsAccount, transfers)
+        const cards = await Card.find({ user: req.params.userId })
+        if (!oneUser) return res.status(404).json({ message: 'User not found' })
+        res.status(200).json({ user: oneUser, checking: checkingAccount, savings: savingsAccount, transfers, cards })
     } catch (err) {
         if (res.headersSent) return
         if (err.code === 11000) return res.status(409).json({ message: 'That record already exists' })
@@ -129,6 +133,7 @@ async function getUserDetails(req, res) {
 async function deleteChecking(req, res) {
     try {
         await Checking.findOneAndDelete({ user: req.params.userId })
+        await Card.findOneAndDelete({ user: req.params.userId, type: 'debit' })
         res.sendStatus(204)
     } catch (err) {
         if (res.headersSent) return
@@ -206,7 +211,8 @@ async function sumCheckings(req, res) {
         const sumOfBalance = await Checking.aggregate([
             { $group: { _id: null, balance: { $sum: "$balance" } } }
         ])
-        res.status(200).json({ sum: sumOfBalance[0].balance })
+        const count = await Checking.countDocuments()
+        res.status(200).json({ sum: sumOfBalance[0]?.balance || 0, count })
     } catch (err) {
         if (res.headersSent) return
         if (err.code === 11000) return res.status(409).json({ message: 'That record already exists' })
@@ -221,7 +227,8 @@ async function sumSavings(req, res) {
         const sumOfBalance = await Savings.aggregate([
             { $group: { _id: null, balance: { $sum: "$balance" } } }
         ])
-        res.status(200).json({ sum: sumOfBalance[0].balance })
+        const count = await Savings.countDocuments()
+        res.status(200).json({ sum: sumOfBalance[0]?.balance || 0, count })
     } catch (err) {
         if (res.headersSent) return
         if (err.code === 11000) return res.status(409).json({ message: 'That record already exists' })
@@ -231,6 +238,69 @@ async function sumSavings(req, res) {
     }
 }
 
+
+async function suspendUser(req, res) {
+    try {
+        const { suspended } = req.body
+        const user = await User.findOneAndUpdate({ _id: req.params.userId, role: 'user' },
+            { suspended },
+            { returnDocument: "after" })
+        if (!user) return res.status(404).json({ message: 'User not found' })
+        res.status(200).json(user)
+    } catch (err) {
+        if (res.headersSent) return
+        if (err.code === 11000) return res.status(409).json({ message: 'That record already exists' })
+        if (err.name === 'ValidationError' || err.name === 'CastError') return res.status(400).json({ message: err.message })
+        if (err.status) return res.status(err.status).json({ message: err.message })
+        res.status(500).json({ message: 'Internal Server Error' })
+    }
+}
+
+
+async function createCard(req, res) {
+    try {
+        const { type, limit } = req.body
+        const owner = await User.findById(req.params.userId)
+        if (!owner) return res.status(404).json({ message: 'User not found' })
+        if (owner.role === 'admin') return res.status(403).json({ message: 'Admin cannot have accounts or cards' })
+        if (!await Checking.exists({ user: owner._id })) return res.status(400).json({ message: 'User needs a checking account first' })
+        if (type === 'credit' && !(Number(limit) > 0)) return res.status(400).json({ message: 'Credit limit must be more than 0' })
+        const generated = generateCard()
+        let cardLimit = 0
+        if (type === 'credit') {
+            cardLimit = limit
+        }
+        const card = await Card.create({
+            cardNumber: generated.cardNumber,
+            expiry: generated.expiry,
+            type: type,
+            limit: cardLimit,
+            status: 'approved',
+            user: owner._id
+        })
+        res.status(201).json(card)
+    } catch (err) {
+        if (res.headersSent) return
+        if (err.code === 11000) return res.status(409).json({ message: 'That record already exists' })
+        if (err.name === 'ValidationError' || err.name === 'CastError') return res.status(400).json({ message: err.message })
+        if (err.status) return res.status(err.status).json({ message: err.message })
+        res.status(500).json({ message: 'Internal Server Error' })
+    }
+}
+
+
+async function getAllCards(req, res) {
+    try {
+        const cards = await Card.find().populate('user', 'username')
+        res.status(200).json(cards)
+    } catch (err) {
+        if (res.headersSent) return
+        if (err.code === 11000) return res.status(409).json({ message: 'That record already exists' })
+        if (err.name === 'ValidationError' || err.name === 'CastError') return res.status(400).json({ message: err.message })
+        if (err.status) return res.status(err.status).json({ message: err.message })
+        res.status(500).json({ message: 'Internal Server Error' })
+    }
+}
 
 module.exports = {
     getAllTransations,
@@ -243,5 +313,8 @@ module.exports = {
     deleteSavings,
     addMoney,
     sumCheckings,
-    sumSavings
+    sumSavings,
+    suspendUser,
+    createCard,
+    getAllCards
 }
