@@ -13,6 +13,7 @@ const authRoutes = require('./routes/auth.routes')
 const checkingRoutes = require('./routes/checking.routes.js')
 const transferRoutes = require('./routes/transfer.routes.js')
 const savingsRoutes = require('./routes/savings.routes.js')
+const adminRoutes = require('./routes/admin.routes.js')
 const { checkEmail } = require("./helper/sendMail.js")
 
 
@@ -33,7 +34,7 @@ app.use('/auth', authRoutes)
 app.use('/checkings', checkingRoutes)
 app.use('/transfers', transferRoutes)
 app.use('/savings', savingsRoutes)
-
+app.use('/admins', adminRoutes)
 
 
 
