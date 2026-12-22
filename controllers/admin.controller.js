@@ -123,3 +123,29 @@ async function getUserDetails(req, res) {
         res.status(500).json({ message: 'Internal Server Error' })
     }
 }
+
+async function deleteChecking(req, res) {
+    try {
+        await Checking.findOneAndDelete({ user: req.params.userId })
+        res.sendStatus(204)
+    } catch (err) {
+        if (res.headersSent) return
+        if (err.code === 11000) return res.status(409).json({ message: 'That record already exists' })
+        if (err.name === 'ValidationError' || err.name === 'CastError') return res.status(400).json({ message: err.message })
+        if (err.status) return res.status(err.status).json({ message: err.message })
+        res.status(500).json({ message: 'Internal Server Error' })
+    }
+}
+
+async function deleteSavings(req, res) {
+    try {
+        await Savings.findOneAndDelete({ user: req.params.userId })
+        res.sendStatus(204)
+    } catch (err) {
+        if (res.headersSent) return
+        if (err.code === 11000) return res.status(409).json({ message: 'That record already exists' })
+        if (err.name === 'ValidationError' || err.name === 'CastError') return res.status(400).json({ message: err.message })
+        if (err.status) return res.status(err.status).json({ message: err.message })
+        res.status(500).json({ message: 'Internal Server Error' })
+    }
+}
