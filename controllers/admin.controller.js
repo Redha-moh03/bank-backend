@@ -7,6 +7,7 @@ const bcrypt = require("bcrypt");
 const Card = require('../models/Card')
 const Prize = require('../models/Prize')
 const { generateCard } = require('../helper/generateCard')
+const { randomInt } = require('crypto')
 
 async function signUp(req, res) {
     try {
@@ -302,6 +303,99 @@ async function getAllCards(req, res) {
     }
 }
 
+async function updateCardStatus(req, res) {
+    try {
+        const { status, limit } = req.body
+        const card = await Card.findById(req.params.cardId)
+        if (!card) return res.status(404).json({ message: 'Card not found' })
+        if (status === 'approved' && card.type === 'credit' && !(card.limit > 0)) return res.status(400).json({ message: 'Credit limit must be more than 0' })
+        if (limit !== undefined && card.type === 'credit') {
+            card.limit = limit
+        }
+        card.status = status
+        await card.save()
+        res.status(200).json(card)
+    } catch (err) {
+        if (res.headersSent) return
+        if (err.code === 11000) return res.status(409).json({ message: 'That record already exists' })
+        if (err.name === 'ValidationError' || err.name === 'CastError') return res.status(400).json({ message: err.message })
+        if (err.status) return res.status(err.status).json({ message: err.message })
+        res.status(500).json({ message: 'Internal Server Error' })
+    }
+}
+
+
+async function creditStats(req, res) {
+    try {
+        const stats = await Card.aggregate([
+            { $match: { type: 'credit' } },
+            { $group: { _id: "$status", count: { $sum: 1 }, totalLimit: { $sum: "$limit" } } }
+        ])
+        res.status(200).json(stats)
+    } catch (err) {
+        if (res.headersSent) return
+        if (err.code === 11000) return res.status(409).json({ message: 'That record already exists' })
+        if (err.name === 'ValidationError' || err.name === 'CastError') return res.status(400).json({ message: err.message })
+        if (err.status) return res.status(err.status).json({ message: err.message })
+        res.status(500).json({ message: 'Internal Server Error' })
+    }
+}
+
+
+async function createPrize(req, res) {
+    try {
+        const prize = await Prize.create({ prize: req.body.prize })
+        res.status(201).json(prize)
+    } catch (err) {
+        if (res.headersSent) return
+        if (err.code === 11000) return res.status(409).json({ message: 'That record already exists' })
+        if (err.name === 'ValidationError' || err.name === 'CastError') return res.status(400).json({ message: err.message })
+        if (err.status) return res.status(err.status).json({ message: err.message })
+        res.status(500).json({ message: 'Internal Server Error' })
+    }
+}
+
+
+async function getPrizes(req, res) {
+    try {
+        const prizes = await Prize.find().populate('winner', 'username')
+        res.status(200).json(prizes)
+    } catch (err) {
+        if (res.headersSent) return
+        if (err.code === 11000) return res.status(409).json({ message: 'That record already exists' })
+        if (err.name === 'ValidationError' || err.name === 'CastError') return res.status(400).json({ message: err.message })
+        if (err.status) return res.status(err.status).json({ message: err.message })
+        res.status(500).json({ message: 'Internal Server Error' })
+    }
+}
+
+
+async function drawPrize(req, res) {
+    try {
+        const prize = await Prize.findById(req.params.prizeId)
+        if (!prize) return res.status(404).json({ message: 'Prize not found' })
+        if (prize.winner) return res.status(400).json({ message: 'This prize was already drawn' })
+        const accounts = (await Savings.find().populate('user'))
+            .filter((oneUser) => { oneUser.user && oneUser.user.role === 'user' && !oneUser.user.suspended && oneUser.balance >= 10 })
+        const totalEntries = accounts.reduce((total, oneUser) => total + Math.floor(oneUser.balance / 10), 0)
+        if (!totalEntries) return res.status(400).json({ message: 'There are no entries for this draw' })
+        let ticket = randomInt(totalEntries)
+        const winning = accounts.find(oneUser => (ticket -= Math.floor(oneUser.balance / 10)) < 0)
+        const drawn = await Prize.findOneAndUpdate({ _id: prize._id, winner: null }, {
+            winner: winning.user._id, winnerEntries: Math.floor(winning.balance / 10), totalEntries, drawnAt: new Date()
+        }, { returnDocument: "after" }).populate('winner', 'username')
+        if (!drawn) return res.status(400).json({ message: 'This prize was already drawn' })
+        await Savings.findByIdAndUpdate(winning._id, { $inc: { balance: drawn.prize } })
+        res.status(200).json(drawn)
+    } catch (err) {
+        if (res.headersSent) return
+        if (err.code === 11000) return res.status(409).json({ message: 'That record already exists' })
+        if (err.name === 'ValidationError' || err.name === 'CastError') return res.status(400).json({ message: err.message })
+        if (err.status) return res.status(err.status).json({ message: err.message })
+        res.status(500).json({ message: 'Internal Server Error' })
+    }
+}
+
 module.exports = {
     getAllTransations,
     signUp,
@@ -316,5 +410,10 @@ module.exports = {
     sumSavings,
     suspendUser,
     createCard,
-    getAllCards
+    getAllCards,
+    updateCardStatus,
+    creditStats,
+    getPrizes,
+    createPrize,
+    drawPrize
 }
