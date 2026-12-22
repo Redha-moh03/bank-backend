@@ -3,6 +3,7 @@ const Savings = require('../models/Savings')
 
 async function createSavings(req, res) {
     try {
+        if (req.user.role === 'admin') return res.status(403).json({ message: 'Admin cannot have accounts or cards' })
         if (await Savings.exists({ user: req.user._id })) return res.status(400).json({ message: "You already have a Savings account" })
         const account = generateUniqueIBAN()
         const accountNumber = account.accountNumber
