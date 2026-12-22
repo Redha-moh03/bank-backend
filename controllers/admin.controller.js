@@ -163,6 +163,42 @@ async function getAllTransations(req, res) {
     }
 }
 
+async function addMoney(req, res) {
+    try {
+        const { userIban, amount } = req.body
+        if (amount <= 0) return res.status(400).json({ message: 'cannot transfer negative amount of money' })
+        const transferToAccount = await Checking.findOne({ iban: userIban })
+        const transferToAccount1 = await Savings.findOne({ iban: userIban })
+        if (!transferToAccount && !transferToAccount1) return res.status(400).json({ message: 'there is no user with that iban' })
+        const transfer = await Transfer.create({
+            user: req.user._id,
+            userIban,
+            amount,
+        })
+        if (transferToAccount) {
+            await Checking.findByIdAndUpdate(transferToAccount._id,
+                {
+                    $inc: { balance: +amount }
+                }, { returnDocument: "after", runValidators: true })
+        }
+        if (transferToAccount1) {
+            await Savings.findByIdAndUpdate(transferToAccount1._id,
+                {
+                    $inc: { balance: +amount }
+                }, { returnDocument: "after", runValidators: true })
+        }
+        res.status(200).json(transfer)
+
+    }
+    catch (err) {
+        if (res.headersSent) return
+        if (err.code === 11000) return res.status(409).json({ message: 'That record already exists' })
+        if (err.name === 'ValidationError' || err.name === 'CastError') return res.status(400).json({ message: err.message })
+        if (err.status) return res.status(err.status).json({ message: err.message })
+        res.status(500).json({ message: 'Internal Server Error' })
+    }
+}
+
 module.exports = {
     getAllTransations,
     signUp,
@@ -171,5 +207,6 @@ module.exports = {
     getAllUsers,
     getUserDetails,
     deleteChecking,
-    deleteSavings
+    deleteSavings,
+    addMoney,
 }
