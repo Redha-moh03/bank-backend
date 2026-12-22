@@ -1,8 +1,10 @@
 const Checking = require('../models/Checking')
 const { generateUniqueIBAN } = require('../helper/generateIBAN')
+const Card = require('../models/Card')
 
 async function createChecking(req, res) {
     try {
+        if (req.user.role === 'admin') return res.status(403).json({ message: 'Admin cannot have accounts or cards' })
         if (await Checking.exists({ user: req.user._id })) return res.status(400).json({ message: "You already have a checking account" })
         const account = generateUniqueIBAN()
         const accountNumber = account.accountNumber
@@ -45,6 +47,7 @@ async function deleteAccount(req, res) {
         const deletedAccount = await Checking.findOne({ user: req.user._id })
         if (!deletedAccount) return res.status(400).json({ message: "You dont have an account" })
         await Checking.findByIdAndDelete(deletedAccount._id)
+        await Card.findOneAndDelete({ user: req.user._id, type: 'debit' })
         res.sendStatus(204)
     } catch (err) {
         if (res.headersSent) return
