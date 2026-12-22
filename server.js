@@ -14,6 +14,8 @@ const checkingRoutes = require('./routes/checking.routes.js')
 const transferRoutes = require('./routes/transfer.routes.js')
 const savingsRoutes = require('./routes/savings.routes.js')
 const adminRoutes = require('./routes/admin.routes.js')
+const cardsRoutes = require('./routes/cards.routes.js')
+const prizeRoutes = require('./routes/prize.routes.js')
 const { checkEmail } = require("./helper/sendMail.js")
 
 
@@ -35,6 +37,8 @@ app.use('/checkings', checkingRoutes)
 app.use('/transfers', transferRoutes)
 app.use('/savings', savingsRoutes)
 app.use('/admins', adminRoutes)
+app.use('/cards', cardsRoutes)
+app.use('/prizes', prizeRoutes)
 
 
 

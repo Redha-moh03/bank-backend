@@ -14,7 +14,15 @@ const {
     deleteSavings,
     addMoney,
     sumCheckings,
-    sumSavings
+    sumSavings,
+    suspendUser,
+    createCard,
+    getAllCards,
+    updateCardStatus,
+    creditStats,
+    createPrize,
+    getPrizes,
+    drawPrize
 } = require("../controllers/admin.controller")
 
 
@@ -29,6 +37,13 @@ router.get('/user', verifyToken, isAdmin, getAllUsers)
 router.get('/user/:userId', validateObjectId, verifyToken, isAdmin, getUserDetails)
 router.delete('/checking/:userId', validateObjectId, verifyToken, isAdmin, deleteChecking)
 router.delete('/savings/:userId', validateObjectId, verifyToken, isAdmin, deleteSavings)
-
+router.put('/user/:userId/suspend', validateObjectId, verifyToken, isAdmin, suspendUser)
+router.post('/card/:userId', validateObjectId, verifyToken, isAdmin, createCard)
+router.get('/card', verifyToken, isAdmin, getAllCards)
+router.put('/card/:cardId/status', validateObjectId, verifyToken, isAdmin, updateCardStatus)
+router.get('/stat/credit', verifyToken, isAdmin, creditStats)
+router.post('/prize', verifyToken, isAdmin, createPrize)
+router.get('/prize', verifyToken, isAdmin, getPrizes)
+router.put('/prize/:prizeId/draw', validateObjectId, verifyToken, isAdmin, drawPrize)
 
 module.exports = router;
