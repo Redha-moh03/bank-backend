@@ -199,6 +199,37 @@ async function addMoney(req, res) {
     }
 }
 
+async function sumCheckings(req, res) {
+    try {
+        const sumOfBalance = await Checking.aggregate([
+            { $group: { _id: null, balance: { $sum: "$balance" } } }
+        ])
+        res.status(200).json({ sum: sumOfBalance[0].balance })
+    } catch (err) {
+        if (res.headersSent) return
+        if (err.code === 11000) return res.status(409).json({ message: 'That record already exists' })
+        if (err.name === 'ValidationError' || err.name === 'CastError') return res.status(400).json({ message: err.message })
+        if (err.status) return res.status(err.status).json({ message: err.message })
+        res.status(500).json({ message: 'Internal Server Error' })
+    }
+}
+
+async function sumSavings(req, res) {
+    try {
+        const sumOfBalance = await Savings.aggregate([
+            { $group: { _id: null, balance: { $sum: "$balance" } } }
+        ])
+        res.status(200).json({ sum: sumOfBalance[0].balance })
+    } catch (err) {
+        if (res.headersSent) return
+        if (err.code === 11000) return res.status(409).json({ message: 'That record already exists' })
+        if (err.name === 'ValidationError' || err.name === 'CastError') return res.status(400).json({ message: err.message })
+        if (err.status) return res.status(err.status).json({ message: err.message })
+        res.status(500).json({ message: 'Internal Server Error' })
+    }
+}
+
+
 module.exports = {
     getAllTransations,
     signUp,
@@ -209,4 +240,6 @@ module.exports = {
     deleteChecking,
     deleteSavings,
     addMoney,
+    sumCheckings,
+    sumSavings
 }

@@ -13,17 +13,22 @@ const {
     deleteChecking,
     deleteSavings,
     addMoney,
+    sumCheckings,
+    sumSavings
 } = require("../controllers/admin.controller")
 
+
+router.get('/stat/checking', verifyToken, isAdmin, sumCheckings)
+router.get('/stat/savings', verifyToken, isAdmin, sumSavings)
+router.put('/transfer', verifyToken, isAdmin, addMoney)
+router.get('/transfer', verifyToken, isAdmin, getAllTransations)
 router.post('/user', verifyToken, isAdmin, signUp)
 router.post('/checking/:userId', validateObjectId, verifyToken, isAdmin, createChecking)
 router.post('/savings/:userId', validateObjectId, verifyToken, isAdmin, createSavings)
 router.get('/user', verifyToken, isAdmin, getAllUsers)
 router.get('/user/:userId', validateObjectId, verifyToken, isAdmin, getUserDetails)
 router.delete('/checking/:userId', validateObjectId, verifyToken, isAdmin, deleteChecking)
-router.post('/savings/:userId', validateObjectId, verifyToken, isAdmin, deleteSavings)
-router.put('/tranfer', verifyToken, isAdmin, addMoney)
-router.get('/transfer', verifyToken, isAdmin, getAllTransations)
+router.delete('/savings/:userId', validateObjectId, verifyToken, isAdmin, deleteSavings)
 
 
 module.exports = router;
