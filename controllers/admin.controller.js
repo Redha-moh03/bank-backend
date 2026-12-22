@@ -3,6 +3,8 @@ const Checking = require('../models/Checking')
 const Savings = require('../models/Savings')
 const Transfer = require('../models/Transfer')
 const { generateUniqueIBAN } = require('../helper/generateIBAN')
+const bcrypt = require("bcrypt");
+
 
 async function signUp(req, res) {
     try {
