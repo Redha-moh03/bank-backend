@@ -63,8 +63,21 @@ async function createDebit(req, res) {
     }
 }
 
+async function deleteCard(req, res) {
+    try {
+        const card = await Card.findOne({ _id: req.params.cardId, user: req.user._id })
+        if (!card) return res.status(404).json({ message: 'Card not found' })
+        if (card.status === 'suspended') return res.status(403).json({ message: 'A suspended card cannot be deleted' })
+        await Card.findByIdAndDelete(card._id)
+        res.sendStatus(204)
+    } catch (err) {
+        res.status(500).json({ message: 'Internal Server Error' })
+    }
+}
+
 module.exports = {
     userCards,
     createCredit,
-    createDebit
+    createDebit,
+    deleteCard
 }

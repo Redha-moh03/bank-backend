@@ -9,4 +9,7 @@ router.post('/credit', standardLimiter, verifyToken, cardController.createCredit
 
 router.post('/debit', standardLimiter, verifyToken, cardController.createDebit)
 
+router.delete('/:cardId', standardLimiter, verifyToken, validateObjectId, cardController.deleteCard)
+
+
 module.exports = router;
