@@ -6,7 +6,6 @@ async function signUp(req, res) {
   try {
     const { username, password, cpr, email } = req.body;
 
-    // Validation
     if (!username || !password || !cpr || !email) return res.status(400).json({ message: "Username, cpr,email  password are required.", });
     if (password.length < 6) return res.status(400).json({ message: "Password must be more than 6 characters", });
     const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
@@ -70,7 +69,6 @@ async function signIn(req, res) {
 
     if (user.suspended) return res.status(403).json({ message: "Your account is suspended" });
 
-    // Construct the payload
     const payload = { username: user.username, _id: user._id, role: user.role };
 
 

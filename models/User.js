@@ -32,10 +32,6 @@ const userSchema = new mongoose.Schema(
       unique: true,
       trim: true,
     },
-    /*     verified: {
-          type: Boolean,
-          default: false
-        }, */
     suspended: {
       type: Boolean,
       default: false
