@@ -308,7 +308,7 @@ async function updateCardStatus(req, res) {
         const { status, limit } = req.body
         const card = await Card.findById(req.params.cardId)
         if (!card) return res.status(404).json({ message: 'Card not found' })
-        if (status === 'approved' && card.type === 'credit' && !(card.limit > 0)) return res.status(400).json({ message: 'Credit limit must be more than 0' })
+        if (status === 'approved' && card.type === 'credit' && limit < 0) return res.status(400).json({ message: 'Credit limit must be more than 0' })
         if (limit !== undefined && card.type === 'credit') {
             card.limit = limit
         }
@@ -375,8 +375,14 @@ async function drawPrize(req, res) {
         const prize = await Prize.findById(req.params.prizeId)
         if (!prize) return res.status(404).json({ message: 'Prize not found' })
         if (prize.winner) return res.status(400).json({ message: 'This prize was already drawn' })
-        const accounts = (await Savings.find().populate('user'))
-            .filter((oneUser) => { oneUser.user && oneUser.user.role === 'user' && !oneUser.user.suspended && oneUser.balance >= 10 })
+        const accounts = (await Savings.find().populate('user')).filter((oneUser) => {
+            return (
+                oneUser.user &&
+                oneUser.user.role === 'user' &&
+                !oneUser.user.suspended &&
+                oneUser.balance >= 10
+            )
+        })
         const totalEntries = accounts.reduce((total, oneUser) => total + Math.floor(oneUser.balance / 10), 0)
         if (!totalEntries) return res.status(400).json({ message: 'There are no entries for this draw' })
         let ticket = randomInt(totalEntries)

@@ -23,7 +23,6 @@ async function createadmin() {
     }
     console.log('Admin Seeded')
 
-    await mongoose.disconnect()
 }
 
 
