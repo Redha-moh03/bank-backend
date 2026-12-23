@@ -9,4 +9,8 @@ router.post("/sign-in", authLimiter, authController.signIn);
 
 router.get("/me", verifyToken, authController.verifyUser);
 
+router.put("/password", authLimiter, verifyToken, authController.changePassword);
+
+router.put("/email", authLimiter, verifyToken, authController.changeEmail);
+
 module.exports = router;

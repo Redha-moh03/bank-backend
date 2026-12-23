@@ -119,8 +119,53 @@ async function verifyUser(req, res) {
   }
 }
 
+async function changePassword(req, res) {
+  try {
+    const { currentPassword, newPassword } = req.body;
+    if (typeof currentPassword !== "string" || typeof newPassword !== "string") return res.status(400).json({ message: "Current and new password are required." });
+    if (newPassword.length < 6) return res.status(400).json({ message: "Password must be at least 6 characters" });
+
+    const user = await User.findById(req.user._id);
+    if (!await bcrypt.compare(currentPassword, user.hashedPassword)) return res.status(400).json({ message: "Current password is wrong" });
+
+    user.hashedPassword = await bcrypt.hash(newPassword, 12);
+    await user.save();
+    res.status(200).json({ message: "Password changed" });
+  } catch (err) {
+    if (res.headersSent) return
+    if (err.code === 11000) return res.status(409).json({ message: 'That record already exists' })
+    if (err.name === 'ValidationError' || err.name === 'CastError') return res.status(400).json({ message: err.message })
+    if (err.status) return res.status(err.status).json({ message: err.message })
+    res.status(500).json({ message: 'Internal Server Error' })
+  }
+}
+
+async function changeEmail(req, res) {
+  try {
+    const { currentPassword, email } = req.body;
+    if (typeof currentPassword !== "string" || typeof email !== "string") return res.status(400).json({ message: "Current password and email are required." });
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    if (!emailRegex.test(email)) return res.status(400).json({ message: "invalid email" });
+
+    const user = await User.findById(req.user._id);
+    if (!await bcrypt.compare(currentPassword, user.hashedPassword)) return res.status(400).json({ message: "Current password is wrong" });
+
+    user.email = email;
+    await user.save();
+    res.status(200).json({ message: "Email changed" });
+  } catch (err) {
+    if (res.headersSent) return
+    if (err.code === 11000) return res.status(409).json({ message: 'That email is already used' })
+    if (err.name === 'ValidationError' || err.name === 'CastError') return res.status(400).json({ message: err.message })
+    if (err.status) return res.status(err.status).json({ message: err.message })
+    res.status(500).json({ message: 'Internal Server Error' })
+  }
+}
+
 module.exports = {
   signUp,
   signIn,
   verifyUser,
+  changeEmail,
+  changePassword
 };
