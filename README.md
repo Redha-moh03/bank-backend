@@ -6,8 +6,8 @@ This repository contains the Node.js, Express and MongoDB backend for **Bank**, 
 
 ## Related Links
 
-- **Backend API:** Deployed Backend URL
-- **Frontend Application:** Deployed Frontend URL
+- **Backend API:** https://bank-backend-o2jp.onrender.com
+- **Frontend Application:** https://bank-frontend-peir.netlify.app
 - **Frontend Repository:** https://github.com/redha-moh03/bank-frontend
 
 ## Technologies Used
@@ -182,7 +182,7 @@ Every model also has `createdAt` and `updatedAt`, generated automatically.
 
 ## Entity Relationships
 
-![ERD](docs/erd.png)
+![ERD](ERD.png)
 
 ## API Base URL
 
@@ -195,7 +195,7 @@ http://localhost:3000
 Production:
 
 ```text
-https://your-deployed-api.com
+https://bank-backend-o2jp.onrender.com
 ```
 
 ## Endpoints
@@ -291,20 +291,10 @@ https://your-deployed-api.com
 |  `429` | Too many requests                  |
 |  `500` | Unexpected server error            |
 
-## Testing
-
-There are no automated tests yet.
-
 ## Future Enhancements
 
 - Automated tests with Jest and Supertest
-- Search and filtering
-
-## Team Members
-
-| Name  | GitHub                                        | Responsibilities |
-| ----- | --------------------------------------------- | ---------------- |
-| Redha | [Redha-moh03](https://github.com/redha-moh03) | Backend API      |
+- Search and filtering |
 
 ## Credits
 
